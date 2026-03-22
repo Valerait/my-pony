@@ -2,19 +2,49 @@ import { Plus, Check } from "lucide-react";
 import { useCart } from "@/lib/cart-context";
 import type { Product } from "@/lib/store";
 import { useNavigate } from "react-router-dom";
+import { useState, forwardRef } from "react";
+import confetti from "canvas-confetti";
 
 interface ProductCardProps {
   product: Product;
 }
 
-const ProductCard = ({ product }: ProductCardProps) => {
+const ProductCard = forwardRef<HTMLDivElement, ProductCardProps>(({ product }, ref) => {
   const { items, addToCart } = useCart();
   const navigate = useNavigate();
+  const [justAdded, setJustAdded] = useState(false);
   const inCart = items.some((i) => i.product.id === product.id);
+
+  const handleAdd = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    if (inCart) return;
+
+    // Get button position for confetti origin
+    const rect = (e.currentTarget as HTMLElement).getBoundingClientRect();
+    const x = (rect.left + rect.width / 2) / window.innerWidth;
+    const y = (rect.top + rect.height / 2) / window.innerHeight;
+
+    addToCart(product);
+    setJustAdded(true);
+
+    confetti({
+      particleCount: 40,
+      spread: 60,
+      origin: { x, y },
+      colors: ["#e63971", "#f9a8c9", "#a78bfa", "#67e8f9", "#fbbf24"],
+      startVelocity: 20,
+      gravity: 0.8,
+      scalar: 0.8,
+      ticks: 60,
+    });
+
+    setTimeout(() => setJustAdded(false), 600);
+  };
 
   return (
     <div
-      className="bg-card rounded-2xl overflow-hidden shadow-sm border border-border cursor-pointer transition-transform hover:scale-[1.02]"
+      ref={ref}
+      className="bg-card rounded-2xl overflow-hidden shadow-sm border border-border cursor-pointer transition-transform hover:scale-[1.02] animate-fade-in"
       onClick={() => navigate(`/product/${product.id}`)}
     >
       <div className="relative aspect-square bg-accent rounded-2xl m-2 overflow-hidden">
@@ -38,11 +68,10 @@ const ProductCard = ({ product }: ProductCardProps) => {
             {product.price.toLocaleString("ru-RU")} ₽
           </span>
           <button
-            onClick={(e) => {
-              e.stopPropagation();
-              if (!inCart) addToCart(product);
-            }}
-            className={`w-8 h-8 rounded-full flex items-center justify-center transition-colors ${
+            onClick={handleAdd}
+            className={`w-8 h-8 rounded-full flex items-center justify-center transition-all ${
+              justAdded ? "animate-pop" : ""
+            } ${
               inCart
                 ? "bg-green-100 text-green-600"
                 : "bg-primary text-primary-foreground"
@@ -54,6 +83,8 @@ const ProductCard = ({ product }: ProductCardProps) => {
       </div>
     </div>
   );
-};
+});
+
+ProductCard.displayName = "ProductCard";
 
 export default ProductCard;
