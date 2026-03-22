@@ -9,6 +9,7 @@ import CatalogPage from "./pages/CatalogPage";
 import CartPage from "./pages/CartPage";
 import ProductPage from "./pages/ProductPage";
 import ProfilePage from "./pages/ProfilePage";
+import RegisterPage from "./pages/RegisterPage";
 import NotFound from "./pages/NotFound";
 import BottomNav from "./components/BottomNav";
 
@@ -28,6 +29,7 @@ const App = () => (
               <Route path="/cart" element={<CartPage />} />
               <Route path="/product/:id" element={<ProductPage />} />
               <Route path="/profile" element={<ProfilePage />} />
+              <Route path="/register" element={<RegisterPage />} />
               <Route path="*" element={<NotFound />} />
             </Routes>
             <BottomNav />

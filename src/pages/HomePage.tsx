@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { Search, Sparkles } from "lucide-react";
 import { products, type PonyCategory } from "@/lib/store";
 import CategoryFilter from "@/components/CategoryFilter";
@@ -7,6 +8,7 @@ import PageTransition from "@/components/PageTransition";
 import heroBanner from "@/assets/hero-banner.jpg";
 
 const HomePage = () => {
+  const navigate = useNavigate();
   const [category, setCategory] = useState<PonyCategory>("all");
 
   const filtered = category === "all" ? products : products.filter((p) => p.category === category);
@@ -16,7 +18,10 @@ const HomePage = () => {
       <div className="pb-20">
         {/* Header */}
         <header className="flex items-center justify-between px-4 pt-4 pb-2">
-          <button className="bg-primary text-primary-foreground px-4 py-1.5 rounded-full text-sm font-display font-bold">
+          <button 
+            onClick={() => navigate("/register")}
+            className="bg-primary text-primary-foreground px-4 py-1.5 rounded-full text-sm font-display font-bold"
+          >
             Регистрация
           </button>
           <h1 className="font-display font-bold text-lg text-primary text-center leading-tight">
